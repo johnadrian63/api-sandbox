@@ -7,7 +7,7 @@ import { MessageEvent } from "./sse.model.js";
 export class SseController {
     @Sse()
     public index(): Observable<MessageEvent> {
-        return interval(1000)
+        return interval(700)
             .pipe(
                 map(() => ({ data: { hello: "world" } }))
             );
