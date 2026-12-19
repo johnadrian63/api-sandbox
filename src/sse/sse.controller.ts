@@ -1,4 +1,4 @@
-import { Controller, Get, Sse } from "@nestjs/common";
+import { Controller, Sse } from "@nestjs/common";
 import { interval, map, Observable } from "rxjs";
 
 import { MessageEvent } from "./sse.model.js";
