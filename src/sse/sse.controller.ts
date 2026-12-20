@@ -1,7 +1,5 @@
-import { Controller, Sse } from "@nestjs/common";
+import { Controller, Sse, MessageEvent, SseSignal } from "@nestjs/common";
 import { interval, map, Observable } from "rxjs";
-
-import { MessageEvent } from "./sse.model.js";
 
 @Controller()
 export class SseController {
@@ -11,5 +9,22 @@ export class SseController {
             .pipe(
                 map(() => ({ data: { hello: "world" } }))
             );
+    }
+
+    @Sse("stream")
+    public stream(@SseSignal() signal: AbortSignal): Observable<MessageEvent> {
+        return new Observable<MessageEvent>(subscriber => {
+            const timer = setInterval(() => subscriber.next({ data: 'tick' }), 1000);
+            const onAbort = () => {
+                subscriber.complete();
+            };
+
+            signal.addEventListener('abort', onAbort, { once: true });
+
+            return () => {
+                clearInterval(timer);
+                signal.removeEventListener('abort', onAbort);
+            };
+        });
     }
 }
